@@ -1,0 +1,5 @@
+{
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^3.0.0"
+  }
+}

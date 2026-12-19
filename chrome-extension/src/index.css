@@ -1,0 +1,17 @@
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-width: 390px;
+  min-height: 560px;
+  background: #101114;
+}
+
+body {
+  font-family: Arial, sans-serif;
+}
