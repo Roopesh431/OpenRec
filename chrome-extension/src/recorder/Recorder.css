@@ -1,0 +1,403 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101114;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+}
+
+button, select, input {
+  font: inherit;
+}
+
+.recorder {
+  min-height: 100vh;
+  padding: 28px;
+}
+
+.recorder-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #292a30;
+  padding-bottom: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #7856ff;
+}
+
+.local-label,
+.eyebrow {
+  color: #a18aff;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.recorder-content {
+  width: min(700px, 100%);
+  margin: 55px auto;
+}
+
+.recorder-content h1 {
+  margin: 12px 0;
+  font-size: clamp(30px, 5vw, 46px);
+}
+
+.description {
+  color: #999ba5;
+  line-height: 1.6;
+}
+
+.settings-panel {
+  margin-top: 30px;
+  padding: 22px;
+  border: 1px solid #30313a;
+  border-radius: 16px;
+  background: #18191e;
+}
+
+.settings-panel h2 {
+  margin: 22px 0 12px;
+  font-size: 14px;
+}
+
+.settings-panel h2:first-child {
+  margin-top: 0;
+}
+
+.settings-panel h3 {
+  margin: 18px 0 10px;
+  color: #c9c5d6;
+  font-size: 12px;
+}
+
+.setting-buttons,
+.position-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mode-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.setting-buttons button,
+.position-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 13px;
+  border: 1px solid #383941;
+  border-radius: 10px;
+  background: #22232a;
+  color: #eee;
+  text-align: left;
+  cursor: pointer;
+}
+
+.setting-buttons button.selected,
+.position-grid button.selected {
+  border-color: #957bff;
+  background: #29213d;
+}
+
+.setting-buttons button:disabled,
+.position-grid button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.setting-buttons small {
+  color: #999ba5;
+  font-size: 11px;
+  font-weight: normal;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid #2b2c33;
+}
+
+.toggle-row span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.toggle-row strong {
+  font-size: 13px;
+}
+
+.toggle-row small {
+  color: #999ba5;
+  font-size: 11px;
+}
+
+.toggle-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: #7856ff;
+  cursor: pointer;
+}
+
+.settings-panel select {
+  width: 100%;
+  margin: 10px 0;
+  padding: 11px;
+  border: 1px solid #393a43;
+  border-radius: 8px;
+  background: #22232a;
+  color: white;
+}
+
+.camera-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 360px;
+  min-height: 170px;
+  margin: 14px 0;
+  overflow: hidden;
+  border: 1px solid #393344;
+  border-radius: 12px;
+  background: #0b0c0f;
+  color: #999ba5;
+  font-size: 12px;
+}
+
+.camera-preview video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.camera-preview video.mirrored {
+  transform: scaleX(-1);
+}
+
+.camera-preview video[src=""] {
+  display: none;
+}
+
+.camera-actions {
+  margin: 12px 0;
+}
+
+.position-grid button {
+  align-items: center;
+  text-align: center;
+}
+
+.size-control {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  color: #d5d3dc;
+  font-size: 12px;
+}
+
+.size-control input {
+  width: 100%;
+  accent-color: #7856ff;
+}
+
+.preview-panel {
+  margin-top: 28px;
+  padding: 35px 20px;
+  border: 1px solid #393344;
+  border-radius: 18px;
+  background: #1b1825;
+  text-align: center;
+}
+
+.preview-symbol {
+  color: #a18aff;
+  font-size: 38px;
+}
+
+.preview-panel h2 {
+  font-size: 19px;
+}
+
+.preview-panel p {
+  color: #999ba5;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.timer {
+  margin-top: 25px;
+  font-size: 42px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-display {
+  font-size: 84px;
+  font-weight: 800;
+  color: #a18aff;
+  line-height: 1.2;
+}
+
+.live-pulse {
+  color: #ff5c5c;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.mic-meter {
+  width: min(260px, 80%);
+  height: 8px;
+  margin: 14px auto 0;
+  border-radius: 999px;
+  background: #2b2c35;
+  overflow: hidden;
+}
+
+.mic-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #51d69a, #7856ff);
+  transition: width 80ms linear;
+}
+
+.meta-line {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.finished-preview video {
+  width: 100%;
+  max-height: 380px;
+  border-radius: 12px;
+  background: #0b0c10;
+}
+
+.recording-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.recording-meta span {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #252630;
+  color: #d5d3dc;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.controls button,
+.camera-actions button {
+  padding: 14px 22px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: #7856ff;
+  color: white;
+}
+
+.secondary-button {
+  background: #30313a;
+  color: white;
+}
+
+.stop-button {
+  background: #c74747;
+  color: white;
+}
+
+.controls button:hover,
+.camera-actions button:hover {
+  filter: brightness(1.12);
+}
+
+.error-message,
+.notice-message {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error-message {
+  background: #421f25;
+  color: #ffaaaa;
+}
+
+.notice-message {
+  background: #29213d;
+  color: #c9baff;
+}
+
+.recorder-footer {
+  margin-top: 60px;
+  color: #70727c;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .recorder {
+    padding: 18px;
+  }
+
+  .setting-buttons,
+  .position-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .local-label {
+    font-size: 9px;
+  }
+}
