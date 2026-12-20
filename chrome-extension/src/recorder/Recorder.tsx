@@ -675,6 +675,11 @@ function Recorder() {
     window.location.href = chrome.runtime.getURL('library.html')
   }
 
+  const openEditor = () => {
+    if (!savedRecordId) return
+    window.location.href = `${chrome.runtime.getURL('editor.html')}?id=${encodeURIComponent(savedRecordId)}`
+  }
+
   const positionOptions: { value: CameraPosition; label: string }[] = [
     { value: 'top-left', label: 'Top left' },
     { value: 'top-right', label: 'Top right' },
@@ -1059,6 +1064,11 @@ function Recorder() {
               <button className="primary-button" onClick={downloadRecording}>
                 ↓ Download {actualFormat}
               </button>
+              {savedRecordId && (
+                <button className="secondary-button" onClick={openEditor}>
+                  ✂ Trim &amp; Edit
+                </button>
+              )}
               <button className="secondary-button" onClick={openLibrary}>
                 {savedRecordId ? '✓ Open Library' : 'Open Library'}
               </button>
