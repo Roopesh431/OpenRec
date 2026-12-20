@@ -6,7 +6,7 @@ import {
   saveRecording,
   updateRecordingMeta,
 } from '../lib/storage'
-import type { CutSegment, RecordingRecord } from '../lib/types'
+import type { ChapterMark, CutSegment, RecordingRecord } from '../lib/types'
 import { computeKeptRanges, exportEditedVideo } from '../lib/videoExport'
 import './Editor.css'
 
@@ -27,6 +27,8 @@ function Editor() {
   const [trimIn, setTrimIn] = useState(0)
   const [trimOut, setTrimOut] = useState(0)
   const [cuts, setCuts] = useState<CutSegment[]>([])
+  const [chapters, setChapters] = useState<ChapterMark[]>([])
+  const [chapterLabel, setChapterLabel] = useState('')
   const [pendingCutStart, setPendingCutStart] = useState<number | null>(null)
   const [title, setTitle] = useState('')
 
@@ -58,6 +60,7 @@ function Editor() {
         objectUrl = URL.createObjectURL(rec.blob)
         setRecord(rec)
         setTitle(rec.title)
+        setChapters(rec.chapters ?? [])
         setVideoUrl(objectUrl)
         if (rec.durationSeconds > 0) {
           setDuration(rec.durationSeconds)
@@ -217,6 +220,36 @@ function Editor() {
     if (!record || !title.trim()) return
     await updateRecordingMeta(record.id, { title: title.trim() })
     setNotice('Title saved.')
+  }
+
+  const addChapterAtPlayhead = async () => {
+    if (!record) return
+    const next: ChapterMark[] = [
+      ...chapters,
+      {
+        id: crypto.randomUUID(),
+        timeSeconds: Math.floor(currentTime),
+        label: chapterLabel.trim() || `Chapter ${chapters.length + 1}`,
+      },
+    ].sort((a, b) => a.timeSeconds - b.timeSeconds)
+    setChapters(next)
+    setChapterLabel('')
+    await updateRecordingMeta(record.id, { chapters: next })
+  }
+
+  const removeChapter = async (id: string) => {
+    if (!record) return
+    const next = chapters.filter(c => c.id !== id)
+    setChapters(next)
+    await updateRecordingMeta(record.id, { chapters: next })
+  }
+
+  const copyChaptersText = async () => {
+    const text = chapters
+      .map(c => `${formatTime(c.timeSeconds)} ${c.label}`)
+      .join('\n')
+    await navigator.clipboard.writeText(text)
+    setNotice('Chapters copied to clipboard!')
   }
 
   const runExport = async (mode: 'download' | 'library') => {
@@ -468,6 +501,58 @@ function Editor() {
               ))}
             </div>
           )}
+
+          <div className="chapters-editor">
+            <div className="chapters-head">
+              <strong>Chapters ({chapters.length})</strong>
+              <div className="chapters-input-row">
+                <input
+                  type="text"
+                  placeholder="Chapter label at playhead..."
+                  value={chapterLabel}
+                  onChange={e => setChapterLabel(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') void addChapterAtPlayhead()
+                  }}
+                />
+                <button
+                  className="secondary-btn"
+                  onClick={() => void addChapterAtPlayhead()}
+                >
+                  + Add at {formatTime(currentTime)}
+                </button>
+                {chapters.length > 0 && (
+                  <button
+                    className="secondary-btn"
+                    onClick={() => void copyChaptersText()}
+                  >
+                    Copy Timestamps
+                  </button>
+                )}
+              </div>
+            </div>
+            {chapters.length > 0 && (
+              <div className="cuts-list">
+                {chapters.map(ch => (
+                  <span key={ch.id} className="chapter-chip">
+                    <button
+                      className="chapter-jump"
+                      onClick={() => seekTo(ch.timeSeconds)}
+                    >
+                      {formatTime(ch.timeSeconds)} {ch.label}
+                    </button>
+                    <button
+                      className="chapter-del"
+                      onClick={() => void removeChapter(ch.id)}
+                      title="Remove chapter"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         {error && <p className="error-banner">{error}</p>}

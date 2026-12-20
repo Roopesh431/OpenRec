@@ -6,11 +6,17 @@ import {
   formatBytes,
   formatTime,
 } from '../lib/canvasUtils'
+import {
+  isDocumentPipSupported,
+  openFloatingControls,
+  type PipHandle,
+} from '../lib/pipControls'
 import { captureThumbnailFromBlob, saveRecording } from '../lib/storage'
 import type {
   CameraPosition,
   CameraShape,
   CaptureMode,
+  ChapterMark,
   Format,
   Fps,
   Quality,
@@ -74,6 +80,10 @@ function Recorder() {
   const [cameraPreview, setCameraPreview] = useState(false)
 
   const [seconds, setSeconds] = useState(0)
+  const [chapters, setChapters] = useState<ChapterMark[]>([])
+  const [chapterInput, setChapterInput] = useState('')
+  const [showNotes, setShowNotes] = useState(false)
+  const [speakerNotes, setSpeakerNotes] = useState('')
   const [downloadUrl, setDownloadUrl] = useState('')
   const [savedRecordId, setSavedRecordId] = useState('')
   const [fileSize, setFileSize] = useState(0)
@@ -95,14 +105,30 @@ function Recorder() {
   const meterRafRef = useRef<number | null>(null)
   const chunksRef = useRef<Blob[]>([])
   const downloadUrlRef = useRef('')
+  const pipRef = useRef<PipHandle | null>(null)
 
   // Live refs so overlay changes take effect mid-recording
   const secondsRef = useRef(0)
+  const chaptersRef = useRef<ChapterMark[]>([])
   const cameraPositionRef = useRef(cameraPosition)
 
   useEffect(() => {
     secondsRef.current = seconds
   }, [seconds])
+
+  useEffect(() => {
+    chaptersRef.current = chapters
+  }, [chapters])
+
+  useEffect(() => {
+    pipRef.current?.update({
+      seconds,
+      paused: status === 'paused',
+      muted: micMuted,
+      micEnabled,
+      chapterCount: chapters.length,
+    })
+  }, [seconds, status, micMuted, micEnabled, chapters.length])
   const cameraShapeRef = useRef(cameraShape)
   const cameraSizeRef = useRef(cameraSize)
   const mirrorCameraRef = useRef(mirrorCamera)
@@ -167,6 +193,9 @@ function Recorder() {
       stopTickerRef.current()
       stopTickerRef.current = null
     }
+
+    pipRef.current?.close()
+    pipRef.current = null
 
     stopTracks(screenRef.current)
     stopTracks(micRef.current)
@@ -296,6 +325,7 @@ function Recorder() {
       setNotice('')
       setAudioInfo('')
       setSeconds(0)
+      setChapters([])
       setFileSize(0)
       setMicMuted(false)
       chunksRef.current = []
@@ -580,7 +610,7 @@ function Recorder() {
                 sizeBytes: blob.size,
                 blob,
                 thumbnailDataUrl,
-                chapters: [],
+                chapters: chaptersRef.current,
               }),
             )
             .then(() => {
@@ -663,12 +693,56 @@ function Recorder() {
     }
     setDownloadUrl('')
     setSavedRecordId('')
+    setChapters([])
+    setChapterInput('')
     setFileSize(0)
     setSeconds(0)
     setStatus('idle')
     setError('')
     setNotice('')
     setAudioInfo('')
+  }
+
+  const addChapter = (customLabel?: string) => {
+    const label =
+      (customLabel ?? chapterInput).trim() ||
+      `Chapter ${chaptersRef.current.length + 1}`
+    setChapters(prev => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        timeSeconds: secondsRef.current,
+        label,
+      },
+    ])
+    if (!customLabel) setChapterInput('')
+  }
+
+  const launchFloatingControls = async () => {
+    try {
+      pipRef.current?.close()
+      const handle = await openFloatingControls({
+        onPauseToggle: () => {
+          if (recorderRef.current?.state === 'recording') pauseRecording()
+          else if (recorderRef.current?.state === 'paused') resumeRecording()
+        },
+        onMuteToggle: toggleMicMute,
+        onAddChapter: () => addChapter(),
+        onStop: stopRecording,
+      })
+      if (handle) {
+        pipRef.current = handle
+        handle.update({
+          seconds: secondsRef.current,
+          paused: status === 'paused',
+          muted: micMuted,
+          micEnabled,
+          chapterCount: chaptersRef.current.length,
+        })
+      }
+    } catch {
+      setNotice('Could not open floating PiP controls.')
+    }
   }
 
   const openLibrary = () => {
@@ -816,6 +890,28 @@ function Recorder() {
               disabled={!isIdle}
             />
           </label>
+
+          <label className="toggle-row">
+            <span>
+              <strong>Speaker notes / Teleprompter</strong>
+              <small>Keep talking points handy while recording</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={showNotes}
+              onChange={event => setShowNotes(event.target.checked)}
+            />
+          </label>
+
+          {showNotes && (
+            <textarea
+              className="notes-box"
+              rows={4}
+              placeholder="Write your talking points or script here..."
+              value={speakerNotes}
+              onChange={e => setSpeakerNotes(e.target.value)}
+            />
+          )}
 
           <h2>Microphone</h2>
           <label className="toggle-row">
@@ -1018,6 +1114,36 @@ function Recorder() {
               )}
               {sourceType && <p className="meta-line">Source: {sourceType}</p>}
               {audioInfo && <p className="meta-line">{audioInfo}</p>}
+
+              {isLive && (
+                <div className="chapter-bar">
+                  <input
+                    type="text"
+                    placeholder="Chapter title (optional)..."
+                    value={chapterInput}
+                    onChange={e => setChapterInput(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') addChapter()
+                    }}
+                  />
+                  <button
+                    className="secondary-button"
+                    onClick={() => addChapter()}
+                  >
+                    + Add Chapter
+                  </button>
+                </div>
+              )}
+
+              {chapters.length > 0 && (
+                <div className="chapters-preview">
+                  {chapters.map(ch => (
+                    <span key={ch.id} className="chapter-pill">
+                      {formatTime(ch.timeSeconds)} {ch.label}
+                    </span>
+                  ))}
+                </div>
+              )}
             </>
           )}
         </div>
@@ -1034,6 +1160,14 @@ function Recorder() {
 
           {status === 'recording' && (
             <>
+              {isDocumentPipSupported() && (
+                <button
+                  className="secondary-button"
+                  onClick={() => void launchFloatingControls()}
+                >
+                  ⧉ Floating Controls
+                </button>
+              )}
               {micEnabled && (
                 <button className="secondary-button" onClick={toggleMicMute}>
                   {micMuted ? '🔇 Unmute Mic' : '🎙 Mute Mic'}

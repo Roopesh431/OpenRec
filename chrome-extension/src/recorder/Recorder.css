@@ -339,6 +339,62 @@ button, select, input {
   font-weight: 700;
 }
 
+.notes-box {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #393a43;
+  border-radius: 10px;
+  background: #121318;
+  color: #f5f5f5;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.chapter-bar {
+  display: flex;
+  gap: 8px;
+  margin: 18px auto 0;
+  max-width: 420px;
+}
+
+.chapter-bar input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #393a43;
+  border-radius: 8px;
+  background: #121318;
+  color: #f5f5f5;
+  font-size: 13px;
+}
+
+.chapter-bar button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chapters-preview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.chapter-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #29213d;
+  color: #d6c8ff;
+  font-size: 11px;
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;

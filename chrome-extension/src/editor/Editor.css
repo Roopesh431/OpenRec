@@ -215,6 +215,67 @@ input {
   cursor: pointer;
 }
 
+.chapters-editor {
+  border-top: 1px solid #2b2c36;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chapters-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.chapters-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.chapters-input-row input {
+  min-width: 180px;
+  padding: 8px 10px;
+  border: 1px solid #353642;
+  border-radius: 8px;
+  background: #101114;
+  color: #f5f5f5;
+  font-size: 12px;
+}
+
+.chapter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #29213d;
+  color: #d6c8ff;
+  font-size: 11px;
+}
+
+.chapter-jump,
+.chapter-del {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  font-size: 11px;
+}
+
+.chapter-del {
+  margin-left: 4px;
+  opacity: 0.7;
+}
+
 .export-bar {
   display: flex;
   flex-wrap: wrap;
