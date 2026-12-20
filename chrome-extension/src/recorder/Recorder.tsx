@@ -54,9 +54,15 @@ function getBitrate(quality: Quality, fps: Fps): number {
   return fps === 60 ? 5_000_000 : 3_500_000
 }
 
+function getInitialMode(): CaptureMode {
+  const mode = new URLSearchParams(window.location.search).get('mode')
+  if (mode === 'screen-only' || mode === 'cam-only') return mode
+  return 'screen-cam'
+}
+
 function Recorder() {
   const [status, setStatus] = useState<RecordingStatus>('idle')
-  const [captureMode, setCaptureMode] = useState<CaptureMode>('screen-cam')
+  const [captureMode, setCaptureMode] = useState<CaptureMode>(getInitialMode)
   const [quality, setQuality] = useState<Quality>('1080p')
   const [fps, setFps] = useState<Fps>(30)
   const [format, setFormat] = useState<Format>('mp4')

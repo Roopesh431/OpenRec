@@ -212,3 +212,75 @@ footer {
   font-weight: 700;
   cursor: pointer;
 }
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.preset-grid button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 8px;
+  border: 1px solid #2e303a;
+  border-radius: 10px;
+  background: #181920;
+  color: #f5f5f5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preset-grid button:hover {
+  border-color: #7856ff;
+}
+
+.preset-grid strong {
+  font-size: 11px;
+}
+
+.preset-grid span {
+  font-size: 9px;
+  color: #8f919c;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.section-head h3 {
+  margin: 0;
+}
+
+.link-button {
+  border: 0;
+  background: transparent;
+  color: #a18aff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.recent-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border: 0;
+  border-bottom: 1px solid #292a30;
+  background: transparent;
+  color: #f5f5f5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recent-row:hover .option-text strong {
+  color: #a18aff;
+}
