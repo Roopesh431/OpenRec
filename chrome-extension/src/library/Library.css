@@ -1,0 +1,284 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101114;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.library {
+  min-height: 100vh;
+  padding: 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.library-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #292a30;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #7856ff;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.storage-pill {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #30313a;
+  background: #18191e;
+  color: #c9c5d6;
+  font-size: 12px;
+}
+
+.library-toolbar {
+  margin: 22px 0;
+}
+
+.library-toolbar input {
+  width: min(420px, 100%);
+  padding: 11px 14px;
+  border: 1px solid #343540;
+  border-radius: 10px;
+  background: #18191e;
+  color: #f5f5f5;
+}
+
+.recordings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+}
+
+.recording-card {
+  border: 1px solid #2d2e38;
+  border-radius: 14px;
+  background: #18191e;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.thumb-button {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  background: #0b0c10;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.thumb-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumb-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 32px;
+  color: #7856ff;
+}
+
+.duration-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(11, 12, 16, 0.85);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.card-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-title:hover {
+  color: #a18aff;
+}
+
+.rename-row {
+  display: flex;
+  gap: 6px;
+}
+
+.rename-row input {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid #7856ff;
+  border-radius: 6px;
+  background: #101114;
+  color: #fff;
+  font-size: 13px;
+}
+
+.mini-btn {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #7856ff;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.card-meta span {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #23242c;
+  color: #c9c5d6;
+  font-size: 11px;
+}
+
+.card-date {
+  margin: 0;
+  color: #888a94;
+  font-size: 11px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: #7856ff;
+  color: #fff;
+}
+
+.secondary-button {
+  background: #2b2c36;
+  color: #f5f5f5;
+  flex: 1;
+}
+
+.danger-button {
+  background: #3d2226;
+  color: #ff9c9c;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 70px 20px;
+  border: 1px dashed #30313a;
+  border-radius: 16px;
+  background: #16171c;
+  color: #999ba5;
+}
+
+.empty-state h2 {
+  color: #f5f5f5;
+  margin-top: 0;
+}
+
+.player-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 9, 12, 0.85);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.player-dialog {
+  width: min(920px, 100%);
+  background: #18191e;
+  border: 1px solid #32333e;
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.player-header,
+.player-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-header h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.player-dialog video {
+  width: 100%;
+  max-height: 70vh;
+  border-radius: 10px;
+  background: #0b0c10;
+}

@@ -6,6 +6,7 @@ import {
   formatBytes,
   formatTime,
 } from '../lib/canvasUtils'
+import { captureThumbnailFromBlob, saveRecording } from '../lib/storage'
 import type {
   CameraPosition,
   CameraShape,
@@ -74,6 +75,7 @@ function Recorder() {
 
   const [seconds, setSeconds] = useState(0)
   const [downloadUrl, setDownloadUrl] = useState('')
+  const [savedRecordId, setSavedRecordId] = useState('')
   const [fileSize, setFileSize] = useState(0)
   const [actualFormat, setActualFormat] = useState('')
   const [sourceType, setSourceType] = useState('')
@@ -95,7 +97,12 @@ function Recorder() {
   const downloadUrlRef = useRef('')
 
   // Live refs so overlay changes take effect mid-recording
+  const secondsRef = useRef(0)
   const cameraPositionRef = useRef(cameraPosition)
+
+  useEffect(() => {
+    secondsRef.current = seconds
+  }, [seconds])
   const cameraShapeRef = useRef(cameraShape)
   const cameraSizeRef = useRef(cameraSize)
   const mirrorCameraRef = useRef(mirrorCamera)
@@ -555,6 +562,33 @@ function Recorder() {
           setDownloadUrl(url)
           setFileSize(blob.size)
           setStatus('finished')
+
+          const id = crypto.randomUUID()
+          const now = new Date()
+          const title = `Recording ${now.toLocaleDateString()} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+          void captureThumbnailFromBlob(blob)
+            .then(thumbnailDataUrl =>
+              saveRecording({
+                id,
+                title,
+                createdAt: now.getTime(),
+                durationSeconds: secondsRef.current,
+                width,
+                height,
+                fps,
+                mimeType: blob.type || 'video/webm',
+                sizeBytes: blob.size,
+                blob,
+                thumbnailDataUrl,
+                chapters: [],
+              }),
+            )
+            .then(() => {
+              setSavedRecordId(id)
+            })
+            .catch(() => {
+              setNotice('Could not save recording to local library.')
+            })
         } else {
           setError('No recording data was produced.')
           setStatus('idle')
@@ -628,12 +662,17 @@ function Recorder() {
       downloadUrlRef.current = ''
     }
     setDownloadUrl('')
+    setSavedRecordId('')
     setFileSize(0)
     setSeconds(0)
     setStatus('idle')
     setError('')
     setNotice('')
     setAudioInfo('')
+  }
+
+  const openLibrary = () => {
+    window.location.href = chrome.runtime.getURL('library.html')
   }
 
   const positionOptions: { value: CameraPosition; label: string }[] = [
@@ -659,7 +698,12 @@ function Recorder() {
           <span className="brand-icon">O</span>
           <span>OpenRec</span>
         </div>
-        <span className="local-label">100% LOCAL · NO PAYWALLS</span>
+        <div className="header-right">
+          <span className="local-label">100% LOCAL · NO PAYWALLS</span>
+          <button className="secondary-button header-btn" onClick={openLibrary}>
+            Library
+          </button>
+        </div>
       </header>
 
       <section className="recorder-content">
@@ -1014,6 +1058,9 @@ function Recorder() {
             <>
               <button className="primary-button" onClick={downloadRecording}>
                 ↓ Download {actualFormat}
+              </button>
+              <button className="secondary-button" onClick={openLibrary}>
+                {savedRecordId ? '✓ Open Library' : 'Open Library'}
               </button>
               <button className="secondary-button" onClick={resetRecording}>
                 New recording

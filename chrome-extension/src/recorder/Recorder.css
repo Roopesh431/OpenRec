@@ -51,6 +51,21 @@ button, select, input {
   letter-spacing: 1.5px;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-btn {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .recorder-content {
   width: min(700px, 100%);
   margin: 55px auto;

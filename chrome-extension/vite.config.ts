@@ -15,6 +15,7 @@ export default defineConfig({
       input: {
         popup: resolve(import.meta.dirname, 'index.html'),
         recorder: resolve(import.meta.dirname, 'recorder.html'),
+        library: resolve(import.meta.dirname, 'library.html'),
       },
     },
   },
