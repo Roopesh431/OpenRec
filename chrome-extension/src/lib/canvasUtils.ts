@@ -1,4 +1,50 @@
-import type { CameraPosition, CameraShape } from './types'
+import type { CameraFilter, CameraPosition, CameraShape } from './types'
+
+export const CAMERA_FILTERS: {
+  id: CameraFilter
+  label: string
+  css: string
+}[] = [
+  { id: 'none', label: 'Natural', css: '' },
+  {
+    id: 'studio-glow',
+    label: 'Studio Glow',
+    css: 'brightness(1.08) contrast(1.05) saturate(1.14)',
+  },
+  {
+    id: 'soft-beauty',
+    label: 'Soft Beauty',
+    css: 'brightness(1.1) contrast(0.96) saturate(1.08) blur(0.4px)',
+  },
+  {
+    id: 'warm-golden',
+    label: 'Warm Golden',
+    css: 'brightness(1.06) contrast(1.04) saturate(1.18) sepia(0.14)',
+  },
+  {
+    id: 'crisp-pro',
+    label: 'Crisp Pro',
+    css: 'brightness(1.04) contrast(1.14) saturate(1.08)',
+  },
+  {
+    id: 'bw-noir',
+    label: 'B&W Noir',
+    css: 'grayscale(1) contrast(1.2) brightness(1.05)',
+  },
+]
+
+export function getCameraFilterCss(
+  filter: CameraFilter,
+  brightnessPercent = 100,
+): string {
+  const preset = CAMERA_FILTERS.find(f => f.id === filter)?.css ?? ''
+  const extra =
+    brightnessPercent !== 100
+      ? `brightness(${(brightnessPercent / 100).toFixed(2)})`
+      : ''
+  const combined = `${preset} ${extra}`.trim()
+  return combined || 'none'
+}
 
 export function formatTime(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds))
@@ -34,6 +80,7 @@ export function drawContainedVideo(
   canvasWidth: number,
   canvasHeight: number,
   mirror = false,
+  filterCss = 'none',
 ): void {
   ctx.fillStyle = '#0b0c10'
   ctx.fillRect(0, 0, canvasWidth, canvasHeight)
@@ -50,6 +97,9 @@ export function drawContainedVideo(
   const dy = (canvasHeight - drawH) / 2
 
   ctx.save()
+  if (filterCss !== 'none') {
+    ctx.filter = filterCss
+  }
   if (mirror) {
     ctx.translate(canvasWidth, 0)
     ctx.scale(-1, 1)
@@ -63,6 +113,7 @@ export interface CameraOverlayOptions {
   sizePercent: number
   shape: CameraShape
   mirror: boolean
+  filterCss?: string
 }
 
 export function drawCameraOverlay(
@@ -121,6 +172,10 @@ export function drawCameraOverlay(
     ctx.rect(x, y, overlayW, overlayH)
   }
   ctx.clip()
+
+  if (options.filterCss && options.filterCss !== 'none') {
+    ctx.filter = options.filterCss
+  }
 
   if (options.mirror) {
     ctx.translate(x + overlayW, y)

@@ -15,6 +15,13 @@ export type CameraPosition =
   | 'bottom-left'
   | 'bottom-right'
 export type CameraShape = 'circle' | 'rounded' | 'square'
+export type CameraFilter =
+  | 'none'
+  | 'studio-glow'
+  | 'soft-beauty'
+  | 'warm-golden'
+  | 'crisp-pro'
+  | 'bw-noir'
 
 export interface ChapterMark {
   id: string

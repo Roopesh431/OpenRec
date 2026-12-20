@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  CAMERA_FILTERS,
   createBackgroundTicker,
   drawCameraOverlay,
   drawContainedVideo,
   formatBytes,
   formatTime,
+  getCameraFilterCss,
 } from '../lib/canvasUtils'
 import {
   isDocumentPipSupported,
@@ -13,6 +15,7 @@ import {
 } from '../lib/pipControls'
 import { captureThumbnailFromBlob, saveRecording } from '../lib/storage'
 import type {
+  CameraFilter,
   CameraPosition,
   CameraShape,
   CaptureMode,
@@ -54,6 +57,30 @@ function getBitrate(quality: Quality, fps: Fps): number {
   return fps === 60 ? 5_000_000 : 3_500_000
 }
 
+const PREFS_KEY = 'openrec:prefs'
+
+interface SavedPrefs {
+  quality?: Quality
+  fps?: Fps
+  format?: Format
+  cameraShape?: CameraShape
+  cameraPosition?: CameraPosition
+  cameraSize?: number
+  mirrorCamera?: boolean
+  cameraFilter?: CameraFilter
+  cameraBrightness?: number
+  countdownEnabled?: boolean
+}
+
+function loadPrefs(): SavedPrefs {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY)
+    return raw ? (JSON.parse(raw) as SavedPrefs) : {}
+  } catch {
+    return {}
+  }
+}
+
 function getInitialMode(): CaptureMode {
   const mode = new URLSearchParams(window.location.search).get('mode')
   if (mode === 'screen-only' || mode === 'cam-only') return mode
@@ -61,12 +88,17 @@ function getInitialMode(): CaptureMode {
 }
 
 function Recorder() {
+  const initialPrefs = loadPrefs()
   const [status, setStatus] = useState<RecordingStatus>('idle')
   const [captureMode, setCaptureMode] = useState<CaptureMode>(getInitialMode)
-  const [quality, setQuality] = useState<Quality>('1080p')
-  const [fps, setFps] = useState<Fps>(30)
-  const [format, setFormat] = useState<Format>('mp4')
-  const [countdownEnabled, setCountdownEnabled] = useState(true)
+  const [quality, setQuality] = useState<Quality>(
+    initialPrefs.quality ?? '1080p',
+  )
+  const [fps, setFps] = useState<Fps>(initialPrefs.fps ?? 30)
+  const [format, setFormat] = useState<Format>(initialPrefs.format ?? 'mp4')
+  const [countdownEnabled, setCountdownEnabled] = useState(
+    initialPrefs.countdownEnabled ?? true,
+  )
   const [countdownValue, setCountdownValue] = useState(3)
 
   const [micEnabled, setMicEnabled] = useState(true)
@@ -78,11 +110,22 @@ function Recorder() {
   const [micId, setMicId] = useState('')
   const [cameraId, setCameraId] = useState('')
 
-  const [cameraPosition, setCameraPosition] =
-    useState<CameraPosition>('bottom-right')
-  const [cameraShape, setCameraShape] = useState<CameraShape>('circle')
-  const [cameraSize, setCameraSize] = useState(20)
-  const [mirrorCamera, setMirrorCamera] = useState(true)
+  const [cameraPosition, setCameraPosition] = useState<CameraPosition>(
+    initialPrefs.cameraPosition ?? 'bottom-right',
+  )
+  const [cameraShape, setCameraShape] = useState<CameraShape>(
+    initialPrefs.cameraShape ?? 'circle',
+  )
+  const [cameraSize, setCameraSize] = useState(initialPrefs.cameraSize ?? 20)
+  const [mirrorCamera, setMirrorCamera] = useState(
+    initialPrefs.mirrorCamera ?? true,
+  )
+  const [cameraFilter, setCameraFilter] = useState<CameraFilter>(
+    initialPrefs.cameraFilter ?? 'studio-glow',
+  )
+  const [cameraBrightness, setCameraBrightness] = useState(
+    initialPrefs.cameraBrightness ?? 100,
+  )
   const [cameraPreview, setCameraPreview] = useState(false)
 
   const [seconds, setSeconds] = useState(0)
@@ -138,6 +181,43 @@ function Recorder() {
   const cameraShapeRef = useRef(cameraShape)
   const cameraSizeRef = useRef(cameraSize)
   const mirrorCameraRef = useRef(mirrorCamera)
+  const cameraFilterCss = getCameraFilterCss(cameraFilter, cameraBrightness)
+  const cameraFilterCssRef = useRef(cameraFilterCss)
+
+  useEffect(() => {
+    cameraFilterCssRef.current = cameraFilterCss
+  }, [cameraFilterCss])
+
+  useEffect(() => {
+    try {
+      const next: SavedPrefs = {
+        quality,
+        fps,
+        format,
+        cameraShape,
+        cameraPosition,
+        cameraSize,
+        mirrorCamera,
+        cameraFilter,
+        cameraBrightness,
+        countdownEnabled,
+      }
+      localStorage.setItem(PREFS_KEY, JSON.stringify(next))
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [
+    quality,
+    fps,
+    format,
+    cameraShape,
+    cameraPosition,
+    cameraSize,
+    mirrorCamera,
+    cameraFilter,
+    cameraBrightness,
+    countdownEnabled,
+  ])
 
   useEffect(() => {
     cameraPositionRef.current = cameraPosition
@@ -452,6 +532,8 @@ function Recorder() {
       context.imageSmoothingQuality = 'high'
 
       const drawFrame = () => {
+        if (recorderRef.current?.state === 'paused') return
+
         if (captureMode === 'cam-only') {
           drawContainedVideo(
             context,
@@ -459,6 +541,7 @@ function Recorder() {
             width,
             height,
             mirrorCameraRef.current,
+            cameraFilterCssRef.current,
           )
           return
         }
@@ -471,6 +554,7 @@ function Recorder() {
             sizePercent: cameraSizeRef.current,
             shape: cameraShapeRef.current,
             mirror: mirrorCameraRef.current,
+            filterCss: cameraFilterCssRef.current,
           })
         }
       }
@@ -773,6 +857,45 @@ function Recorder() {
     { value: 'square', label: 'Square' },
   ]
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.altKey || (status !== 'recording' && status !== 'paused')) return
+      const key = e.key.toLowerCase()
+      if (key === 'p') {
+        e.preventDefault()
+        if (recorderRef.current?.state === 'recording') {
+          recorderRef.current.pause()
+          stopTimer()
+          setStatus('paused')
+        } else if (recorderRef.current?.state === 'paused') {
+          recorderRef.current.resume()
+          startTimer()
+          setStatus('recording')
+        }
+      } else if (key === 'm' && micEnabled) {
+        e.preventDefault()
+        const nextMuted = !micMuted
+        setMicMuted(nextMuted)
+        if (micGainRef.current) micGainRef.current.gain.value = nextMuted ? 0 : 1
+        micRef.current?.getAudioTracks().forEach(t => {
+          t.enabled = !nextMuted
+        })
+      } else if (key === 'c') {
+        e.preventDefault()
+        setChapters(prev => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            timeSeconds: secondsRef.current,
+            label: `Chapter ${prev.length + 1}`,
+          },
+        ])
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [status, micEnabled, micMuted, stopTimer, startTimer])
+
   const isIdle = status === 'idle'
   const isLive = status === 'recording' || status === 'paused'
 
@@ -991,6 +1114,7 @@ function Recorder() {
                   muted
                   playsInline
                   className={mirrorCamera ? 'mirrored' : ''}
+                  style={{ filter: cameraFilterCss }}
                 />
                 {!cameraPreview && <span>Camera preview is off</span>}
               </div>
@@ -1024,6 +1148,32 @@ function Recorder() {
                   type="checkbox"
                   checked={mirrorCamera}
                   onChange={event => setMirrorCamera(event.target.checked)}
+                />
+              </label>
+
+              <h3>Camera filter (GPU live)</h3>
+              <div className="setting-buttons mode-grid">
+                {CAMERA_FILTERS.map(f => (
+                  <button
+                    key={f.id}
+                    className={cameraFilter === f.id ? 'selected' : ''}
+                    onClick={() => setCameraFilter(f.id)}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+
+              <label className="size-control">
+                Exposure boost: {cameraBrightness}%
+                <input
+                  type="range"
+                  min="85"
+                  max="130"
+                  value={cameraBrightness}
+                  onChange={event =>
+                    setCameraBrightness(Number(event.target.value))
+                  }
                 />
               </label>
 
